@@ -1,5 +1,9 @@
 import { Routes, Route } from 'react-router-dom';
 import DashboardLayout from './layouts/dashboardLayout';
+import Students from './pages/students';
+import Plans from './pages/plan';
+import Reports from './pages/reports';
+import Settings from './pages/settings';
 
 function App() {
   return (
@@ -12,29 +16,13 @@ function App() {
           }
         />
 
-        <Route
-          path="/alunos"
-          element={<h1 className="text-3xl font-bold text-primary">Alunos</h1>}
-        />
+        <Route path="/alunos" element={<Students />} />
 
-        <Route
-          path="/planos"
-          element={<h1 className="text-3xl font-bold text-primary">Planos</h1>}
-        />
+        <Route path="/planos" element={<Plans />} />
 
-        <Route
-          path="/relatorios"
-          element={
-            <h1 className="text-3xl font-bold text-primary">Relatórios</h1>
-          }
-        />
+        <Route path="/relatorios" element={<Reports />} />
 
-        <Route
-          path="/configuracoes"
-          element={
-            <h1 className="text-3xl font-bold text-primary">Configurações</h1>
-          }
-        />
+        <Route path="/configuracoes" element={<Settings />} />
       </Route>
     </Routes>
   );
