@@ -4,17 +4,13 @@ import Students from './pages/students';
 import Plans from './pages/plan';
 import Reports from './pages/reports';
 import Settings from './pages/settings';
+import Dashboard from './pages/dashboard';
 
 function App() {
   return (
     <Routes>
       <Route element={<DashboardLayout />}>
-        <Route
-          path="/"
-          element={
-            <h1 className="text-3xl font-bold text-primary">Dashboard</h1>
-          }
-        />
+        <Route path="/" element={<Dashboard />} />
 
         <Route path="/alunos" element={<Students />} />
 
