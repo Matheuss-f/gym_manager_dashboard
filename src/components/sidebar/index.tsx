@@ -14,7 +14,7 @@ function Sidebar() {
         <img
           src={logo}
           alt="GymManager"
-          className="block h-25 w-48 object-contain"
+          className="block h-30 w-40 object-contain"
         />
       </div>
       <nav className="mt-12 flex flex-col gap-2">

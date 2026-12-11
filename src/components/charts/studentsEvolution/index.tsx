@@ -1,6 +1,7 @@
 import { Line } from 'react-chartjs-2';
 import type { ScriptableContext } from 'chart.js';
 import '../../../utils/chartConfig';
+import TrendingUpOutlinedIcon from '@mui/icons-material/TrendingUpOutlined';
 
 function StudentsEvolution() {
   const data = {
@@ -49,6 +50,12 @@ function StudentsEvolution() {
       tooltip: {
         enabled: true,
       },
+      datalabels: {
+        display: true,
+        anchor: 'end' as const,
+        align: 'top' as const,
+        offset: 2,
+      },
     },
     scales: {
       y: {
@@ -59,7 +66,7 @@ function StudentsEvolution() {
       },
       x: {
         grid: {
-          display: false,
+          color: '#E2E8F0',
         },
       },
     },
@@ -67,9 +74,12 @@ function StudentsEvolution() {
 
   return (
     <div className="rounded-xl border border-border bg-surface p-6">
-      <h2 className="text-lg font-semibold text-text-primary">
-        Evolução de alunos
-      </h2>
+      <div className="flex items-center gap-2">
+        <TrendingUpOutlinedIcon className="text-primary" fontSize="small" />
+        <h2 className="text-lg font-semibold text-text-primary">
+          Evolução de alunos
+        </h2>
+      </div>
 
       <p className="mt-1 text-sm text-text-secondary">
         Crescimento da quantidade de alunos nos últimos meses.
