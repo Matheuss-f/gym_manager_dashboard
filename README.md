@@ -41,21 +41,15 @@ A proposta é permitir que o administrador visualize rapidamente informações i
 
 #### Visão geral
 
-<!-- Adicione aqui a imagem principal do Dashboard -->
-
-![Dashboard - Visão geral](./docs/images/dashboard-overview.png)
+<img width="1349" height="600" alt="Captura de tela 2026-12-11 125500" src="https://github.com/user-attachments/assets/c6a8bc28-e7aa-4e7f-886b-8cba751be606" />
 
 #### Gráficos e indicadores
 
-<!-- Adicione aqui uma captura dos gráficos -->
-
-![Dashboard - Gráficos](./docs/images/dashboard-charts.png)
+<img width="1089" height="433" alt="Captura de tela 2026-12-11 125537" src="https://github.com/user-attachments/assets/66a17b11-9124-4ff8-81d3-1c267e887a35" />
 
 #### Tabela de alunos recentes
 
-<!-- Adicione aqui uma captura da tabela -->
-
-![Dashboard - Alunos recentes](./docs/images/dashboard-students.png)
+<img width="1341" height="542" alt="Captura de tela 2026-12-11 125603" src="https://github.com/user-attachments/assets/2d90b49e-69c2-4a3b-afff-2d2a6eaf00ee" />
 
 ## Tecnologias utilizadas
 
