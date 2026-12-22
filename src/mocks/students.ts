@@ -1,0 +1,53 @@
+import StudentStatus from '../enums/studentStatus';
+import type { Student } from '../types/students';
+
+export const studentsMock: Student[] = [
+  {
+    id: '1',
+    name: 'João Silva',
+    email: 'joao@email.com',
+    phone: '(19) 99999-1111',
+    document: '123.456.789-00',
+    birthDate: '1998-05-12',
+    gender: 'Masculino',
+    plan: 'Plano Anual',
+    enrollmentDate: '05/12/2026',
+    status: StudentStatus.ACTIVE,
+  },
+  {
+    id: '2',
+    name: 'Leonardo Junior',
+    email: 'leo@email.com',
+    phone: '(19) 99999-1111',
+    document: '123.456.789-00',
+    birthDate: '1998-05-12',
+    gender: 'Masculino',
+    plan: 'Plano Anual',
+    enrollmentDate: '05/12/2026',
+    status: StudentStatus.ACTIVE,
+  },
+  {
+    id: '3',
+    name: 'Isabela Fernandes',
+    email: 'bela@email.com',
+    phone: '(19) 99999-1111',
+    document: '123.456.789-00',
+    birthDate: '1998-05-12',
+    gender: 'Feminino',
+    plan: 'Plano Anual',
+    enrollmentDate: '05/12/2026',
+    status: StudentStatus.INACTIVE,
+  },
+  {
+    id: '4',
+    name: 'Alice Fernandes',
+    email: 'alice@email.com',
+    phone: '(19) 99999-1111',
+    document: '123.456.789-00',
+    birthDate: '1998-05-12',
+    gender: 'Feminino',
+    plan: 'Plano Anual',
+    enrollmentDate: '05/12/2026',
+    status: StudentStatus.INACTIVE,
+  },
+];

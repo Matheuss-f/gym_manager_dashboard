@@ -1,5 +1,8 @@
 import StudentStatus from '../../enums/studentStatus';
 import type { Student } from '../../types/students';
+import IconButton from '@mui/material/IconButton';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined';
 import {
   Table,
   TableBody,
@@ -11,9 +14,11 @@ import {
 
 interface StudentsTableProps {
   students: Student[];
+  onEdit: (student: Student) => void;
+  onDelete: (student: Student) => void;
 }
 
-function StudentsTable({ students }: StudentsTableProps) {
+function StudentsTable({ students, onEdit, onDelete }: StudentsTableProps) {
   const getInitials = (name: string) => {
     return name
       .trim()
@@ -43,6 +48,12 @@ function StudentsTable({ students }: StudentsTableProps) {
             </TableCell>
             <TableCell className="border-b border-border px-4 py-3 text-xs font-semibold uppercase tracking-wide text-text-secondary">
               Status
+            </TableCell>
+            <TableCell
+              align="center"
+              className="border-b border-border px-4 py-3 text-xs font-semibold uppercase tracking-wide text-text-secondary"
+            >
+              Ações
             </TableCell>
           </TableRow>
         </TableHead>
@@ -80,7 +91,28 @@ function StudentsTable({ students }: StudentsTableProps) {
                   }`}
                 >
                   {student.status}
-                </span>{' '}
+                </span>
+              </TableCell>
+              <TableCell align="center">
+                <div className="flex items-center justify-center gap-1">
+                  <IconButton
+                    size="small"
+                    onClick={() => onEdit(student)}
+                    title="Editar aluno"
+                    className="!rounded-lg !bg-blue-50 !text-primary"
+                  >
+                    <EditOutlinedIcon fontSize="small" />
+                  </IconButton>
+
+                  <IconButton
+                    size="small"
+                    onClick={() => onDelete(student)}
+                    title="Excluir aluno"
+                    className="!rounded-lg !bg-red-50 !text-red-600"
+                  >
+                    <DeleteOutlineIcon fontSize="small" />
+                  </IconButton>
+                </div>
               </TableCell>
             </TableRow>
           ))}
