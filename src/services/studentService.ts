@@ -1,5 +1,7 @@
 import type { Student } from '../types/students';
 import { studentsMock } from '../mocks/students';
+import { formatDate } from '../utils/date';
+import DateTime from '../utils/date';
 
 let students = [...studentsMock];
 
@@ -9,7 +11,7 @@ export async function createStudent(
   const newStudent: Student = {
     ...student,
     id: crypto.randomUUID(),
-    enrollmentDate: new Date().toLocaleDateString('pt-BR'),
+    enrollmentDate: formatDate(DateTime.now().toISODate()!),
   };
 
   students.push(newStudent);
@@ -20,12 +22,23 @@ export async function createStudent(
 export async function updateStudent(
   id: string,
   student: Partial<Omit<Student, 'id' | 'enrollmentDate'>>,
-) {
-  console.log('Atualizando aluno:', id, student);
+): Promise<Student | undefined> {
+  const studentIndex = students.findIndex((item) => item.id === id);
+
+  if (studentIndex === -1) {
+    return undefined;
+  }
+
+  students[studentIndex] = {
+    ...students[studentIndex],
+    ...student,
+  };
+
+  return students[studentIndex];
 }
 
-export async function deleteStudent(id: string) {
-  console.log('Excluindo aluno:', id);
+export async function deleteStudent(id: string): Promise<void> {
+  students = students.filter((student) => student.id !== id);
 }
 
 export async function getStudents(): Promise<Student[]> {

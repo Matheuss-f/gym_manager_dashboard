@@ -32,6 +32,7 @@ function Students() {
     );
     setSelectedStudent(null);
   };
+
   const handleEditStudent = (student: Student) => {
     navigate(`/alunos/editar/${student.id}`);
   };
