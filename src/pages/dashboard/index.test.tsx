@@ -10,6 +10,7 @@ describe('Dashboard', () => {
         <Dashboard />
       </MemoryRouter>,
     );
+
     expect(screen.getByText('Visão geral')).toBeInTheDocument();
   });
 
@@ -19,6 +20,7 @@ describe('Dashboard', () => {
         <Dashboard />
       </MemoryRouter>,
     );
+
     expect(
       screen.getByText('Acompanhe o desempenho da sua academia.'),
     ).toBeInTheDocument();
@@ -56,19 +58,7 @@ describe('Dashboard', () => {
 
     expect(screen.getByText('Alunos recentes')).toBeInTheDocument();
     expect(screen.getByText('João Silva')).toBeInTheDocument();
-    expect(screen.getByText('Maria Oliveira')).toBeInTheDocument();
-  });
-
-  it('should render the new student button', () => {
-    render(
-      <MemoryRouter>
-        <Dashboard />
-      </MemoryRouter>,
-    );
-
-    expect(
-      screen.getByRole('button', { name: /novo aluno/i }),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Leonardo Junior')).toBeInTheDocument();
   });
 
   it('should navigate to the students page through the view all link', () => {

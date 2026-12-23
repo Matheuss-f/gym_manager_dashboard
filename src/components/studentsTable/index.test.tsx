@@ -9,23 +9,40 @@ const mockStudents: Student[] = [
     id: '1',
     name: 'João Silva',
     email: 'joao@email.com',
-    plan: 'Plano Mensal',
-    enrollmentDate: '10/12/2026',
+    phone: '(19) 99999-1111',
+    document: '123.456.789-00',
+    birthDate: '1998-05-12',
+    gender: 'Masculino',
+    plan: 'Premium',
+    enrollmentDate: '05/12/2026',
     status: StudentStatus.ACTIVE,
   },
   {
     id: '2',
-    name: 'Maria Oliveira',
-    email: 'maria@email.com',
-    plan: 'Plano Anual',
+    name: 'Leonardo Junior',
+    email: 'leo@email.com',
+    phone: '(19) 99999-1111',
+    document: '123.456.789-00',
+    birthDate: '1998-05-12',
+    gender: 'Masculino',
+    plan: 'Premium',
     enrollmentDate: '05/12/2026',
     status: StudentStatus.INACTIVE,
   },
 ];
 
+const renderStudentsTable = () =>
+  render(
+    <StudentsTable
+      students={mockStudents}
+      onEdit={() => {}}
+      onDelete={() => {}}
+    />,
+  );
+
 describe('StudentsTable', () => {
   it('should render all table headers', () => {
-    render(<StudentsTable students={mockStudents} />);
+    renderStudentsTable();
 
     expect(screen.getByText('Aluno')).toBeInTheDocument();
     expect(screen.getByText('E-mail')).toBeInTheDocument();
@@ -35,23 +52,23 @@ describe('StudentsTable', () => {
   });
 
   it('should render student information correctly', () => {
-    render(<StudentsTable students={mockStudents} />);
+    renderStudentsTable();
 
     expect(screen.getByText('João Silva')).toBeInTheDocument();
     expect(screen.getByText('joao@email.com')).toBeInTheDocument();
-    expect(screen.getByText('Plano Mensal')).toBeInTheDocument();
-    expect(screen.getByText('10/12/2026')).toBeInTheDocument();
+    expect(screen.getAllByText('Premium')).toHaveLength(2);
+    expect(screen.getAllByText('05/12/2026')).toHaveLength(2);
   });
 
   it('should generate student initials correctly', () => {
-    render(<StudentsTable students={mockStudents} />);
+    renderStudentsTable();
 
     expect(screen.getByText('JS')).toBeInTheDocument();
-    expect(screen.getByText('MO')).toBeInTheDocument();
+    expect(screen.getByText('LJ')).toBeInTheDocument();
   });
 
   it('should display the active student status', () => {
-    render(<StudentsTable students={mockStudents} />);
+    renderStudentsTable();
 
     expect(screen.getByText(StudentStatus.ACTIVE)).toHaveClass(
       'bg-green-100',
@@ -60,7 +77,7 @@ describe('StudentsTable', () => {
   });
 
   it('should display the inactive student status', () => {
-    render(<StudentsTable students={mockStudents} />);
+    renderStudentsTable();
 
     expect(screen.getByText(StudentStatus.INACTIVE)).toHaveClass(
       'bg-red-100',
