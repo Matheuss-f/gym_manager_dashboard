@@ -29,6 +29,7 @@ function StudentsTable({ students, onEdit, onDelete }: StudentsTableProps) {
       .join('')
       .toUpperCase();
   };
+
   return (
     <TableContainer>
       <Table>

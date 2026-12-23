@@ -1,19 +1,28 @@
-import { useMemo, useState } from 'react';
-import { TextField, MenuItem, InputAdornment } from '@mui/material';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  TextField,
+  MenuItem,
+  InputAdornment,
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
+} from '@mui/material';
 import PersonAddAltOutlinedIcon from '@mui/icons-material/PersonAddAltOutlined';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import FilterListOutlinedIcon from '@mui/icons-material/FilterListOutlined';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import StudentsTable from '../../components/studentsTable';
-import { studentsMock } from '../../mocks/students';
+import { getStudents, deleteStudent } from '../../services/studentService';
 import StudentStatus from '../../enums/studentStatus';
 import Button from '../../components/button';
 import { useNavigate } from 'react-router-dom';
 import type { Student } from '../../types/students';
 import ConfirmationModal from '../../components/confirmationModal';
+import DateTime from '../../utils/date';
 
 function Students() {
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
-  const [students, setStudents] = useState(studentsMock);
+  const [students, setStudents] = useState<Student[]>([]);
   const [filters, setFilters] = useState({
     search: '',
     status: 'Todos',
@@ -22,11 +31,21 @@ function Students() {
   });
   const [appliedFilters, setAppliedFilters] = useState(filters);
 
+  useEffect(() => {
+    async function loadStudents() {
+      const data = await getStudents();
+      setStudents(data);
+    }
+
+    loadStudents();
+  }, []);
+
   const handleDeleteStudent = (student: Student) => setSelectedStudent(student);
   const navigate = useNavigate();
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!selectedStudent) return;
+    await deleteStudent(selectedStudent.id);
     setStudents((prev) =>
       prev.filter((student) => student.id !== selectedStudent.id),
     );
@@ -47,24 +66,24 @@ function Students() {
         appliedFilters.status === 'Todos' ||
         student.status === appliedFilters.status;
 
-      const [day, month, year] = student.enrollmentDate.split('/');
-      const enrollmentDate = new Date(
-        Number(year),
-        Number(month) - 1,
-        Number(day),
+      const enrollmentDate = DateTime.fromFormat(
+        student.enrollmentDate,
+        'dd/MM/yyyy',
       );
 
       const initialDate = appliedFilters.startDate
-        ? new Date(`${appliedFilters.startDate}T00:00:00`)
+        ? DateTime.fromISO(appliedFilters.startDate).startOf('day')
         : null;
 
       const finalDate = appliedFilters.endDate
-        ? new Date(`${appliedFilters.endDate}T23:59:59`)
+        ? DateTime.fromISO(appliedFilters.endDate).endOf('day')
         : null;
 
-      const matchesStartDate = !initialDate || enrollmentDate >= initialDate;
+      const matchesStartDate =
+        !initialDate || enrollmentDate.toMillis() >= initialDate.toMillis();
 
-      const matchesEndDate = !finalDate || enrollmentDate <= finalDate;
+      const matchesEndDate =
+        !finalDate || enrollmentDate.toMillis() <= finalDate.toMillis();
 
       return matchesName && matchesStatus && matchesStartDate && matchesEndDate;
     });
@@ -99,83 +118,108 @@ function Students() {
         />
       </div>
 
-      <div className="mt-8 rounded-xl border border-border bg-surface p-5">
-        <div className="mb-5 flex items-center gap-2">
-          <FilterListOutlinedIcon className="text-primary" />
-          <h2 className="text-base font-semibold text-text-primary">Filtros</h2>
-        </div>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <TextField
-            size="small"
-            placeholder="Buscar aluno pelo nome..."
-            value={filters.search}
-            onChange={(event) =>
-              setFilters((prev) => ({ ...prev, search: event.target.value }))
-            }
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchOutlinedIcon fontSize="small" />
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
+      <Accordion
+        disableGutters
+        elevation={0}
+        sx={{
+          mt: 4,
+          border: '1px solid',
+          borderColor: 'divider',
+          borderRadius: '12px',
+          backgroundColor: 'background.paper',
+          '&::before': { display: 'none' },
+          '&.Mui-expanded': { margin: '32px 0 0' },
+        }}
+      >
+        <AccordionSummary
+          expandIcon={<ExpandMoreIcon />}
+          aria-controls="filters-content"
+          id="filters-header"
+        >
+          <div className="flex items-center gap-2">
+            <FilterListOutlinedIcon className="text-primary" />
+            <h2 className="text-base font-semibold text-text-primary">
+              Filtros
+            </h2>
+          </div>
+        </AccordionSummary>
 
-          <TextField
-            select
-            size="small"
-            label="Status"
-            value={filters.status}
-            onChange={(event) =>
-              setFilters((prev) => ({ ...prev, status: event.target.value }))
-            }
-          >
-            <MenuItem value="Todos">Todos os status</MenuItem>
-            <MenuItem value={StudentStatus.ACTIVE}>Ativos</MenuItem>
-            <MenuItem value={StudentStatus.INACTIVE}>Inativos</MenuItem>
-          </TextField>
+        <AccordionDetails>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <TextField
+              size="small"
+              placeholder="Buscar aluno pelo nome..."
+              value={filters.search}
+              onChange={(event) =>
+                setFilters((prev) => ({ ...prev, search: event.target.value }))
+              }
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchOutlinedIcon fontSize="small" />
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            />
 
-          <TextField
-            size="small"
-            type="date"
-            label="Data inicial"
-            value={filters.startDate}
-            onChange={(event) =>
-              setFilters((prev) => ({ ...prev, startDate: event.target.value }))
-            }
-            slotProps={{ inputLabel: { shrink: true } }}
-          />
+            <TextField
+              select
+              size="small"
+              label="Status"
+              value={filters.status}
+              onChange={(event) =>
+                setFilters((prev) => ({ ...prev, status: event.target.value }))
+              }
+            >
+              <MenuItem value="Todos">Todos os status</MenuItem>
+              <MenuItem value={StudentStatus.ACTIVE}>Ativos</MenuItem>
+              <MenuItem value={StudentStatus.INACTIVE}>Inativos</MenuItem>
+            </TextField>
 
-          <TextField
-            size="small"
-            type="date"
-            label="Data final"
-            value={filters.endDate}
-            onChange={(event) =>
-              setFilters((prev) => ({ ...prev, endDate: event.target.value }))
-            }
-            slotProps={{ inputLabel: { shrink: true } }}
-          />
-        </div>
+            <TextField
+              size="small"
+              type="date"
+              label="Data inicial"
+              value={filters.startDate}
+              onChange={(event) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  startDate: event.target.value,
+                }))
+              }
+              slotProps={{ inputLabel: { shrink: true } }}
+            />
 
-        <div className="mt-5 flex justify-end gap-3">
-          <Button
-            text="Limpar filtros"
-            onClick={handleClearFilters}
-            variant="outlined"
-            size="medium"
-          />
+            <TextField
+              size="small"
+              type="date"
+              label="Data final"
+              value={filters.endDate}
+              onChange={(event) =>
+                setFilters((prev) => ({ ...prev, endDate: event.target.value }))
+              }
+              slotProps={{ inputLabel: { shrink: true } }}
+            />
+          </div>
 
-          <Button
-            text="Buscar"
-            onClick={() => setAppliedFilters({ ...filters })}
-            size="medium"
-          />
-        </div>
-      </div>
+          <div className="mt-5 flex justify-end gap-3">
+            <Button
+              text="Limpar filtros"
+              onClick={handleClearFilters}
+              variant="outlined"
+              size="medium"
+            />
 
+            <Button
+              text="Buscar"
+              onClick={() => setAppliedFilters({ ...filters })}
+              size="medium"
+            />
+          </div>
+        </AccordionDetails>
+      </Accordion>
       <div className="mt-6 rounded-xl border border-border bg-surface p-6">
         <div className="mb-5">
           <h2 className="text-lg font-semibold text-text-primary">

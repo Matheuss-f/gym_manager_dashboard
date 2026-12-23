@@ -1,8 +1,7 @@
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useEffect, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useParams } from 'react-router-dom';
 import {
   Accordion,
   AccordionDetails,
@@ -10,13 +9,17 @@ import {
   MenuItem,
   TextField,
 } from '@mui/material';
-
 import Button from '../../components/button';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-
 import { studentSchema } from '../../schemas/studentSchema';
 import studentStatus from '../../enums/studentStatus';
 import { plansMock } from '../../mocks/plans';
+import {
+  createStudent,
+  getStudents,
+  updateStudent,
+} from '../../services/studentService';
+import { useNavigate, useParams } from 'react-router-dom';
 
 type StudentFormData = z.infer<typeof studentSchema>;
 
@@ -24,18 +27,46 @@ function StudentForm() {
   const { id } = useParams();
   const isEditing = Boolean(id);
   const [activeStep, setActiveStep] = useState(0);
+  const navigate = useNavigate();
 
   const {
     register,
     handleSubmit,
     trigger,
+    reset,
+    control,
     formState: { errors },
   } = useForm<StudentFormData>({
     resolver: zodResolver(studentSchema),
     defaultValues: {
+      plan: '',
       status: studentStatus.ACTIVE,
     },
   });
+
+  useEffect(() => {
+    async function loadStudent() {
+      if (!id) return;
+
+      const students = await getStudents();
+      const student = students.find((item) => item.id === id);
+
+      if (!student) return;
+
+      reset({
+        name: student.name,
+        email: student.email,
+        phone: student.phone,
+        document: student.document,
+        birthDate: student.birthDate,
+        gender: student.gender,
+        plan: student.plan,
+        status: student.status,
+      });
+    }
+
+    loadStudent();
+  }, [id, reset]);
 
   const handleNext = async () => {
     const isValid = await trigger([
@@ -56,27 +87,43 @@ function StudentForm() {
     setActiveStep(0);
   };
 
-  const onSubmit = (data: StudentFormData) => {
+  const onSubmit = async (data: StudentFormData) => {
     const studentData = {
       ...data,
       status: isEditing ? data.status : studentStatus.ACTIVE,
     };
 
-    console.log('Dados do aluno:', studentData);
+    if (isEditing && id) {
+      await updateStudent(id, studentData);
+      navigate('/alunos');
+      return;
+    }
+
+    await createStudent(studentData);
+    navigate('/alunos');
   };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <div>
-        <div>
-          <h1 className="text-3xl font-bold text-text-primary">
-            {isEditing ? 'Editar aluno' : 'Novo aluno'}
-          </h1>
-          <p className="mt-1 text-base text-text-secondary">
-            {isEditing
-              ? 'Atualize as informações do aluno.'
-              : 'Cadastre um novo aluno na sua academia.'}
-          </p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-text-primary">
+              {isEditing ? 'Editar aluno' : 'Novo aluno'}
+            </h1>
+            <p className="mt-1 text-base text-text-secondary">
+              {isEditing
+                ? 'Atualize as informações do aluno.'
+                : 'Cadastre um novo aluno na sua academia.'}
+            </p>
+          </div>
+
+          <Button
+            text="Voltar"
+            onClick={() => navigate('/alunos')}
+            variant="outlined"
+            size="medium"
+          />
         </div>
 
         <div className="mt-8 mb-5">
@@ -173,24 +220,30 @@ function StudentForm() {
                 helperText={errors.birthDate?.message}
               />
 
-              <TextField
-                select
-                label="Sexo"
-                fullWidth
-                size="small"
-                defaultValue=""
-                {...register('gender')}
-                error={!!errors.gender}
-                helperText={errors.gender?.message}
-              >
-                <MenuItem value="Masculino">Masculino</MenuItem>
-                <MenuItem value="Feminino">Feminino</MenuItem>
-                <MenuItem value="Outro">Outro</MenuItem>
-              </TextField>
+              <Controller
+                name="gender"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    value={field.value ?? ''}
+                    select
+                    label="Sexo"
+                    fullWidth
+                    size="small"
+                    error={!!errors.gender}
+                    helperText={errors.gender?.message}
+                  >
+                    <MenuItem value="Masculino">Masculino</MenuItem>
+                    <MenuItem value="Feminino">Feminino</MenuItem>
+                    <MenuItem value="Outro">Outro</MenuItem>
+                  </TextField>
+                )}
+              />
             </div>
 
             <div className="mt-6 flex justify-end">
-              <Button text="Próximo" onClick={handleNext} size="medium" />
+              <Button text="Próximo passo" onClick={handleNext} size="medium" />
             </div>
           </AccordionDetails>
         </Accordion>
@@ -219,42 +272,52 @@ function StudentForm() {
 
           <AccordionDetails className="!px-6 !pb-6">
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              <TextField
-                select
-                label="Plano"
-                fullWidth
-                size="small"
-                defaultValue=""
-                {...register('plan')}
-                error={!!errors.plan}
-                helperText={errors.plan?.message}
-              >
-                {plansMock.map((plan) => (
-                  <MenuItem key={plan.id} value={plan.name}>
-                    {plan.name}
-                  </MenuItem>
-                ))}
-              </TextField>
+              <Controller
+                name="plan"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    select
+                    label="Plano"
+                    fullWidth
+                    size="small"
+                    error={!!errors.plan}
+                    helperText={errors.plan?.message}
+                  >
+                    {plansMock.map((plan) => (
+                      <MenuItem key={plan.id} value={plan.name}>
+                        {plan.name}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                )}
+              />
 
-              <TextField
-                select
-                label="Status"
-                fullWidth
-                size="small"
-                defaultValue={studentStatus.ACTIVE}
-                disabled={!isEditing}
-                {...register('status')}
-                error={!!errors.status}
-                helperText={errors.status?.message}
-              >
-                <MenuItem value={studentStatus.ACTIVE}>Ativo</MenuItem>
-                <MenuItem value={studentStatus.INACTIVE}>Inativo</MenuItem>
-              </TextField>
+              <Controller
+                name="status"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    select
+                    label="Status"
+                    fullWidth
+                    size="small"
+                    disabled={!isEditing}
+                    error={!!errors.status}
+                    helperText={errors.status?.message}
+                  >
+                    <MenuItem value={studentStatus.ACTIVE}>Ativo</MenuItem>
+                    <MenuItem value={studentStatus.INACTIVE}>Inativo</MenuItem>
+                  </TextField>
+                )}
+              />
             </div>
 
             <div className="mt-6 flex flex-col-reverse justify-between gap-3 sm:flex-row">
               <Button
-                text="Voltar"
+                text="Passo anterior"
                 onClick={handleBack}
                 variant="outlined"
                 size="medium"
