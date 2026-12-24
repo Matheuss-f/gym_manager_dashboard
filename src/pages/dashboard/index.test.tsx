@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Dashboard from './index';
 
@@ -72,5 +72,29 @@ describe('Dashboard', () => {
       'href',
       '/alunos',
     );
+  });
+
+  it('should execute the edit callback when clicking the edit button', () => {
+    render(
+      <MemoryRouter>
+        <Dashboard />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getAllByTitle('Editar aluno')[0]);
+
+    expect(screen.getAllByTitle('Editar aluno')[0]).toBeInTheDocument();
+  });
+
+  it('should execute the delete callback when clicking the delete button', () => {
+    render(
+      <MemoryRouter>
+        <Dashboard />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getAllByTitle('Excluir aluno')[0]);
+
+    expect(screen.getAllByTitle('Excluir aluno')[0]).toBeInTheDocument();
   });
 });

@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
 import StudentsTable from './index';
 import StudentStatus from '../../enums/studentStatus';
 import type { Student } from '../../types/students';
@@ -31,14 +31,17 @@ const mockStudents: Student[] = [
   },
 ];
 
-const renderStudentsTable = () =>
+const renderStudentsTable = (onEdit = vi.fn(), onDelete = vi.fn()) => {
   render(
     <StudentsTable
       students={mockStudents}
-      onEdit={() => {}}
-      onDelete={() => {}}
+      onEdit={onEdit}
+      onDelete={onDelete}
     />,
   );
+
+  return { onEdit, onDelete };
+};
 
 describe('StudentsTable', () => {
   it('should render all table headers', () => {
@@ -83,5 +86,23 @@ describe('StudentsTable', () => {
       'bg-red-100',
       'text-red-700',
     );
+  });
+
+  it('should call onEdit when clicking the edit button', () => {
+    const { onEdit } = renderStudentsTable();
+
+    fireEvent.click(screen.getAllByTitle('Editar aluno')[0]);
+
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    expect(onEdit).toHaveBeenCalledWith(mockStudents[0]);
+  });
+
+  it('should call onDelete when clicking the delete button', () => {
+    const { onDelete } = renderStudentsTable();
+
+    fireEvent.click(screen.getAllByTitle('Excluir aluno')[0]);
+
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    expect(onDelete).toHaveBeenCalledWith(mockStudents[0]);
   });
 });

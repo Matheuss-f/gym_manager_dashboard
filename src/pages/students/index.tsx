@@ -12,7 +12,10 @@ import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import FilterListOutlinedIcon from '@mui/icons-material/FilterListOutlined';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import StudentsTable from '../../components/studentsTable';
-import { getStudents, deleteStudent } from '../../services/studentService';
+import {
+  getStudents,
+  deleteStudent,
+} from '../../services/students/studentService';
 import StudentStatus from '../../enums/studentStatus';
 import Button from '../../components/button';
 import { useNavigate } from 'react-router-dom';

@@ -1,7 +1,7 @@
-import type { Student } from '../types/students';
-import { studentsMock } from '../mocks/students';
-import { formatDate } from '../utils/date';
-import DateTime from '../utils/date';
+import type { Student } from '../../types/students';
+import { studentsMock } from '../../mocks/students';
+import { formatDate } from '../../utils/date';
+import DateTime from '../../utils/date';
 
 let students = [...studentsMock];
 

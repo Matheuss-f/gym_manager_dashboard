@@ -18,7 +18,7 @@ import {
   createStudent,
   getStudents,
   updateStudent,
-} from '../../services/studentService';
+} from '../../services/students/studentService';
 import { useNavigate, useParams } from 'react-router-dom';
 
 type StudentFormData = z.infer<typeof studentSchema>;
