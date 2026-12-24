@@ -2,8 +2,15 @@ import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import PlansDistribution from './index';
 
+const { doughnutMock } = vi.hoisted(() => ({
+  doughnutMock: vi.fn(),
+}));
+
 vi.mock('react-chartjs-2', () => ({
-  Doughnut: () => <div data-testid="plans-distribution-chart" />,
+  Doughnut: (props: unknown) => {
+    doughnutMock(props);
+    return <div data-testid="plans-distribution-chart" />;
+  },
 }));
 
 describe('PlansDistribution', () => {
@@ -41,5 +48,28 @@ describe('PlansDistribution', () => {
     render(<PlansDistribution />);
 
     expect(screen.getByTestId('plans-distribution-chart')).toBeInTheDocument();
+  });
+
+  it('should calculate the correct percentage in the chart formatter', () => {
+    render(<PlansDistribution />);
+
+    const props = doughnutMock.mock.calls[0][0] as {
+      options: {
+        plugins: {
+          datalabels: {
+            formatter: (
+              value: number,
+              context: { dataset: { data: number[] } },
+            ) => string;
+          };
+        };
+      };
+    };
+
+    const formatter = props.options.plugins.datalabels.formatter;
+
+    expect(formatter(45, { dataset: { data: [45, 30, 25] } })).toBe('45%');
+    expect(formatter(30, { dataset: { data: [45, 30, 25] } })).toBe('30%');
+    expect(formatter(25, { dataset: { data: [45, 30, 25] } })).toBe('25%');
   });
 });
