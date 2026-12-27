@@ -14,6 +14,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { studentSchema } from '../../schemas/studentSchema';
 import studentStatus from '../../enums/studentStatus';
 import { plansMock } from '../../mocks/plans';
+import { maskCpf, maskPhone } from '../../utils/masks';
 import {
   createStudent,
   getStudents,
@@ -189,24 +190,42 @@ function StudentForm() {
                 helperText={errors.email?.message}
               />
 
-              <TextField
-                label="Telefone"
-                placeholder="(00) 00000-0000"
-                fullWidth
-                size="small"
-                {...register('phone')}
-                error={!!errors.phone}
-                helperText={errors.phone?.message}
+              <Controller
+                name="phone"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    label="Telefone"
+                    placeholder="(00) 00000-0000"
+                    fullWidth
+                    size="small"
+                    onChange={(event) => {
+                      field.onChange(maskPhone(event.target.value));
+                    }}
+                    error={!!errors.phone}
+                    helperText={errors.phone?.message}
+                  />
+                )}
               />
 
-              <TextField
-                label="CPF"
-                placeholder="000.000.000-00"
-                fullWidth
-                size="small"
-                {...register('document')}
-                error={!!errors.document}
-                helperText={errors.document?.message}
+              <Controller
+                name="document"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    label="CPF"
+                    placeholder="000.000.000-00"
+                    fullWidth
+                    size="small"
+                    onChange={(event) => {
+                      field.onChange(maskCpf(event.target.value));
+                    }}
+                    error={!!errors.document}
+                    helperText={errors.document?.message}
+                  />
+                )}
               />
 
               <TextField
