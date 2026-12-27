@@ -20,3 +20,10 @@ export const maskPhone = (phoneNumber: string): string => {
     .replace(/(\d{2})(\d)/, '($1) $2')
     .replace(/(\d{5})(\d)/, '$1-$2');
 };
+
+export const formatCurrency = (money: number): string => {
+  return new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+  }).format(money);
+};

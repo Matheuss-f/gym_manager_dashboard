@@ -18,3 +18,15 @@
   --color-error: #dc2626;
   --color-info: #2563eb;
 }
+
+.plans-carousel .swiper-pagination-bullet {
+  width: 12px;
+  height: 12px;
+  background: #cbd5e1;
+  opacity: 1;
+  transition: background-color 0.2s ease;
+}
+
+.plans-carousel .swiper-pagination-bullet-active {
+  background: #1749d1;
+}
